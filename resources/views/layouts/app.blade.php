@@ -181,7 +181,7 @@
                     <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'text-primary' : 'hover:text-primary' }} transition">All Products</a>
                     <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'text-primary' : 'hover:text-primary' }} transition">Categories</a>
                     <a href="{{ route('manufacturers.index') }}" class="{{ request()->routeIs('manufacturers.*') ? 'text-primary' : 'hover:text-primary' }} transition">Manufacturers</a>
-                    <a href="{{ route('blogs.index') }}" class="{{ request()->routeIs('blogs.*') ? 'text-primary' : 'hover:text-primary' }} transition">Blogs</a>
+                    <!-- <a href="{{ route('blogs.index') }}" class="{{ request()->routeIs('blogs.*') ? 'text-primary' : 'hover:text-primary' }} transition">Blogs</a> -->
                     <a href="{{ route('about-us') }}" class="{{ request()->routeIs('about-us') ? 'text-primary' : 'hover:text-primary' }} transition">About Us</a>
                     <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'text-primary' : 'hover:text-primary' }} transition">Contact Us</a>
                 </nav>
