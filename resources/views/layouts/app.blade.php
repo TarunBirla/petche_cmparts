@@ -181,6 +181,7 @@
                     <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'text-primary' : 'hover:text-primary' }} transition">All Products</a>
                     <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'text-primary' : 'hover:text-primary' }} transition">Categories</a>
                     <a href="{{ route('manufacturers.index') }}" class="{{ request()->routeIs('manufacturers.*') ? 'text-primary' : 'hover:text-primary' }} transition">Manufacturers</a>
+                    <a href="{{ route('blogs.index') }}" class="{{ request()->routeIs('blogs.*') ? 'text-primary' : 'hover:text-primary' }} transition">Blogs</a>
                     <a href="{{ route('about-us') }}" class="{{ request()->routeIs('about-us') ? 'text-primary' : 'hover:text-primary' }} transition">About Us</a>
                     <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'text-primary' : 'hover:text-primary' }} transition">Contact Us</a>
                 </nav>
@@ -232,6 +233,7 @@
             <a href="{{ route('products.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('products.*') ? 'bg-white/10' : 'hover:bg-white/5' }}">All Products</a>
             <a href="{{ route('categories.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('categories.*') ? 'bg-white/10' : 'hover:bg-white/5' }}">Categories</a>
             <a href="{{ route('manufacturers.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('manufacturers.*') ? 'bg-white/10' : 'hover:bg-white/5' }}">Manufacturers</a>
+            <a href="{{ route('blogs.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('blogs.*') ? 'bg-white/10' : 'hover:bg-white/5' }}">Blogs</a>
             <a href="{{ route('about-us') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('about-us') ? 'bg-white/10' : 'hover:bg-white/5' }}">About Us</a>
             <a href="{{ route('contact') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('contact') ? 'bg-white/10' : 'hover:bg-white/5' }}">Contact Us</a>
 
@@ -349,6 +351,7 @@
                     <h2 class="text-white font-display font-semibold text-base mb-4 border-b border-white/10 pb-2">Information Links</h2>
                     <ul class="space-y-2 text-xs">
                         <li><a href="{{ route('about-us') }}" class="hover:text-accent transition"><i class="fa-solid fa-chevron-right text-[10px] text-accent mr-2"></i>About Us</a></li>
+                        <li><a href="{{ route('blogs.index') }}" class="hover:text-accent transition"><i class="fa-solid fa-chevron-right text-[10px] text-accent mr-2"></i>Blogs</a></li>
                         <li><a href="{{ route('delivery') }}" class="hover:text-accent transition"><i class="fa-solid fa-chevron-right text-[10px] text-accent mr-2"></i>Delivery and Returns</a></li>
                         <li><a href="{{ route('terms-and-conditions') }}" class="hover:text-accent transition"><i class="fa-solid fa-chevron-right text-[10px] text-accent mr-2"></i>Terms and Conditions</a></li>
                         <li><a href="{{ route('contact') }}" class="hover:text-accent transition"><i class="fa-solid fa-chevron-right text-[10px] text-accent mr-2"></i>Contact Us</a></li>

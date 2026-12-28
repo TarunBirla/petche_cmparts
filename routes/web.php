@@ -7,6 +7,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\ProductController as FrontProductController;
 use App\Http\Controllers\Frontend\RequestController as FrontRequestController;
 use App\Http\Controllers\Frontend\PageController as FrontPageController;
+use App\Http\Controllers\Frontend\BlogController as FrontBlogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ManufacturerController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -15,11 +16,68 @@ use App\Http\Controllers\Admin\PdfController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\RequestController as AdminRequestController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\ExcelImportController;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/*
+|--------------------------------------------------------------------------
+| One-Time Setup Route (Creates blogs table & upload directories)
+|--------------------------------------------------------------------------
+*/
+Route::get('/setup-blogs-table', function () {
+    $created = false;
+    if (!Schema::hasTable('blogs')) {
+        Schema::create('blogs', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->string('image')->nullable();
+            $table->longText('description');
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+        $created = true;
+    }
+
+    foreach ([public_path('uploads/blogs'), public_path('uploads/blogs/content')] as $dir) {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+    }
+
+    $title = $created ? 'Blogs Table Created Successfully!' : 'Blogs Table Already Exists!';
+    $message = $created
+        ? 'The <code>blogs</code> table and upload directories have been created.'
+        : 'No changes needed — the <code>blogs</code> table is already present and ready.';
+
+    return response("
+        <!DOCTYPE html>
+        <html lang='en'>
+        <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+            <title>Blogs Setup</title>
+            <script src='https://cdn.tailwindcss.com'></script>
+        </head>
+        <body class='bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-6'>
+            <div class='max-w-lg w-full bg-slate-800 rounded-2xl border border-slate-700 p-8 text-center shadow-2xl'>
+                <h1 class='text-2xl font-extrabold text-emerald-400 mb-3'>{$title}</h1>
+                <p class='text-sm text-slate-300 mb-6'>{$message}</p>
+                <div class='flex flex-col sm:flex-row gap-3 justify-center'>
+                    <a href='" . route('admin.blogs.index') . "' class='bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-5 py-3 rounded-xl transition'>Go to Admin Blogs</a>
+                    <a href='" . route('blogs.index') . "' class='bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-5 py-3 rounded-xl transition'>View Frontend Blogs</a>
+                </div>
+            </div>
+        </body>
+        </html>
+    ", 200, ['Content-Type' => 'text/html']);
+})->name('setup.blogs.table');
 
 /*
 |--------------------------------------------------------------------------
@@ -39,6 +97,8 @@ Route::get('/categories', [HomeController::class, 'categories'])->name('categori
 Route::get('/manufacturers', [HomeController::class, 'manufacturers'])->name('manufacturers.index');
 Route::get('/products', [FrontProductController::class, 'index'])->name('products.index');
 Route::get('/product/{slug}', [FrontProductController::class, 'show'])->name('products.show');
+Route::get('/blogs', [FrontBlogController::class, 'index'])->name('blogs.index');
+Route::get('/blog/{slug}', [FrontBlogController::class, 'show'])->name('blogs.show');
 Route::get('/api/subcategories', [FrontProductController::class, 'getSubcategories'])->name('api.subcategories');
 Route::post('/request/submit', [FrontRequestController::class, 'store'])->name('request.submit');
 
@@ -80,6 +140,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::resource('products', AdminProductController::class);
     Route::delete('products/{product}/delete-image', [AdminProductController::class, 'deleteImage'])->name('products.delete-image');
     Route::resource('pages', AdminPageController::class);
+    Route::post('blogs/upload-image', [AdminBlogController::class, 'uploadImage'])->name('blogs.upload-image');
+    Route::resource('blogs', AdminBlogController::class);
     Route::resource('contact-messages', AdminContactMessageController::class)->only(['index', 'show', 'destroy']);
     Route::get('ajax/subcategories/{categoryId}', [AdminProductController::class, 'getSubcategories'])->name('products.subcategories');
     

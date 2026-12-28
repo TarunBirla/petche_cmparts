@@ -133,6 +133,11 @@
                     <span>CMS Pages</span>
                 </a>
 
+                <a href="{{ route('admin.blogs.index') }}" class="{{ request()->routeIs('admin.blogs.*') ? 'bg-[var(--primary)] text-white font-semibold shadow-md' : 'hover:bg-slate-800 text-slate-300' }} flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
+                    <i class="fa-solid fa-newspaper text-sm w-5 text-center"></i>
+                    <span>Blogs</span>
+                </a>
+
                 <a href="{{ route('admin.contact-messages.index') }}" class="{{ request()->routeIs('admin.contact-messages.*') ? 'bg-[var(--primary)] text-white font-semibold shadow-md' : 'hover:bg-slate-800 text-slate-300' }} flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
                     <i class="fa-solid fa-envelope-open-text text-sm w-5 text-center"></i>
                     <span>Contact Messages</span>

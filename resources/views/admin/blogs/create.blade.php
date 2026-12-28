@@ -1,0 +1,175 @@
+@extends('layouts.admin')
+
+@section('title', 'Add New Blog')
+
+@push('styles')
+<!-- Summernote Lite CSS -->
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+<style>
+    .note-editor {
+        border-radius: 0.75rem !important;
+        overflow: hidden;
+        border-color: #CBD5E1 !important;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    .note-toolbar {
+        background-color: #F8FAFC !important;
+        border-bottom-color: #E2E8F0 !important;
+        padding: 6px 10px !important;
+    }
+    .note-btn {
+        border-radius: 0.375rem !important;
+        background: #ffffff !important;
+        border: 1px solid #E2E8F0 !important;
+    }
+    .note-editable {
+        background-color: #ffffff;
+        color: #1e293b;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+    .note-editable h1 { font-size: 1.75rem; font-weight: 800; margin: 1rem 0 0.5rem; }
+    .note-editable h2 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+    .note-editable h3 { font-size: 1.25rem; font-weight: 700; margin: 0.75rem 0 0.4rem; }
+    .note-editable h4 { font-size: 1.1rem; font-weight: 600; margin: 0.75rem 0 0.35rem; }
+    .note-editable ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .note-editable ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .note-editable blockquote { border-left: 4px solid #70B53E; padding: 0.5rem 1rem; background: #F8FAFC; color: #475569; margin: 0.75rem 0; }
+    .note-editable table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+    .note-editable table th, .note-editable table td { border: 1px solid #CBD5E1; padding: 0.5rem 0.75rem; }
+    .note-editable a { color: #4F8A28; text-decoration: underline; }
+    .note-editable img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5rem 0; }
+</style>
+@endpush
+
+@section('content')
+<div class="max-w-5xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+    <h3 class="text-lg font-bold text-slate-900 mb-6">Create New Blog Post</h3>
+
+    @if($errors->any())
+        <div class="mb-6 bg-rose-50 border-l-4 border-rose-500 text-rose-800 p-4 rounded-xl text-xs space-y-1">
+            @foreach($errors->all() as $error)
+                <div><i class="fa-solid fa-circle-exclamation mr-1.5"></i> {{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
+
+    <form id="blog-form" action="{{ route('admin.blogs.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+        @csrf
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Blog Title <span class="text-rose-500">*</span></label>
+            <input type="text" name="title" value="{{ old('title') }}" required placeholder="e.g. How to Select Industrial Valves for High Pressure Plants" class="w-full text-xs px-3 py-2.5 border rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--primary)] focus:outline-none">
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Featured Image</label>
+            <input type="file" name="image" id="blog-image-input" accept="image/*" class="w-full text-xs px-3 py-2 border rounded-lg border-slate-300 bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[var(--primary-dark)] file:text-white hover:file:bg-[var(--primary)] cursor-pointer">
+            <p class="text-[11px] text-slate-400 mt-1">Supported: JPG, PNG, JPEG, GIF, WEBP, SVG (Max 4MB).</p>
+            <div id="image-preview-wrap" class="hidden mt-3">
+                <img id="image-preview" src="" alt="Preview" class="h-36 w-auto object-cover rounded-xl border border-slate-200 shadow-sm">
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Description / Blog Content <span class="text-rose-500">*</span></label>
+            <textarea id="blog-description-editor" name="description" rows="12" class="w-full text-xs p-3 border rounded-lg border-slate-300">{{ old('description') }}</textarea>
+            <p id="editor-error" class="hidden text-[11px] text-rose-600 font-semibold mt-1">Please enter blog content.</p>
+        </div>
+
+        <div class="flex items-center">
+            <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="rounded text-[var(--primary-dark)] focus:ring-[var(--primary)] mr-2">
+            <label for="is_active" class="text-xs font-semibold text-slate-700">Publish / Active on Frontend</label>
+        </div>
+
+        <div class="pt-4 border-t flex gap-3">
+            <button type="submit" class="bg-[var(--primary-dark)] hover:bg-[var(--primary)] text-white font-bold text-xs px-6 py-2.5 rounded-xl transition shadow-sm">Save & Publish Blog</button>
+            <a href="{{ route('admin.blogs.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl transition">Cancel</a>
+        </div>
+    </form>
+</div>
+@endsection
+
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const $editor = $('#blog-description-editor');
+
+        $editor.summernote({
+            placeholder: 'Write your blog article here with headings, bold, lists, colors, tables, links, images...',
+            tabsize: 2,
+            height: 420,
+            toolbar: [
+                ['style', ['style', 'bold', 'italic', 'underline', 'clear']],
+                ['font', ['strikethrough', 'superscript', 'subscript']],
+                ['fontname', ['fontname']],
+                ['fontsize', ['fontsize']],
+                ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['table', ['table']],
+                ['insert', ['link', 'picture', 'video', 'hr']],
+                ['view', ['fullscreen', 'codeview', 'help']]
+            ],
+            callbacks: {
+                onImageUpload: function(files) {
+                    for (let i = 0; i < files.length; i++) {
+                        uploadBlogContentImage(files[i]);
+                    }
+                }
+            }
+        });
+
+        function uploadBlogContentImage(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('_token', '{{ csrf_token() }}');
+
+            $.ajax({
+                url: '{{ route("admin.blogs.upload-image") }}',
+                method: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(res) {
+                    if (res.url) {
+                        $editor.summernote('insertImage', res.url);
+                    }
+                },
+                error: function() {
+                    alert('Image upload failed. Please check file type/size (Max 4MB).');
+                }
+            });
+        }
+
+        $('#blog-image-input').on('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#image-preview').attr('src', e.target.result);
+                    $('#image-preview-wrap').removeClass('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        $('#blog-form').on('submit', function(e) {
+            if ($editor.summernote('codeview.isActivated')) {
+                $editor.summernote('codeview.deactivate');
+            }
+            const code = $editor.summernote('code').trim();
+            const textOnly = $('<div>').html(code).text().trim();
+            if (!textOnly && code.indexOf('<img') === -1 && code.indexOf('<iframe') === -1) {
+                e.preventDefault();
+                $('#editor-error').removeClass('hidden');
+                return false;
+            }
+            $('#editor-error').addClass('hidden');
+            $editor.val(code);
+        });
+    });
+</script>
+@endpush
