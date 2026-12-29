@@ -32,6 +32,8 @@ use Illuminate\Support\Facades\Schema;
 */
 Route::get('/setup-blogs-table', function () {
     $created = false;
+    $addedColumns = [];
+
     if (!Schema::hasTable('blogs')) {
         Schema::create('blogs', function (Blueprint $table) {
             $table->id();
@@ -39,10 +41,38 @@ Route::get('/setup-blogs-table', function () {
             $table->string('slug')->unique();
             $table->string('image')->nullable();
             $table->longText('description');
+            $table->string('meta_title')->nullable();
+            $table->text('meta_keywords')->nullable();
+            $table->string('geo_region')->nullable();
+            $table->string('geo_placename')->nullable();
+            $table->text('meta_description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
         $created = true;
+    } else {
+        Schema::table('blogs', function (Blueprint $table) use (&$addedColumns) {
+            if (!Schema::hasColumn('blogs', 'meta_title')) {
+                $table->string('meta_title')->nullable()->after('description');
+                $addedColumns[] = 'meta_title';
+            }
+            if (!Schema::hasColumn('blogs', 'meta_keywords')) {
+                $table->text('meta_keywords')->nullable()->after('meta_title');
+                $addedColumns[] = 'meta_keywords';
+            }
+            if (!Schema::hasColumn('blogs', 'geo_region')) {
+                $table->string('geo_region')->nullable()->after('meta_keywords');
+                $addedColumns[] = 'geo_region';
+            }
+            if (!Schema::hasColumn('blogs', 'geo_placename')) {
+                $table->string('geo_placename')->nullable()->after('geo_region');
+                $addedColumns[] = 'geo_placename';
+            }
+            if (!Schema::hasColumn('blogs', 'meta_description')) {
+                $table->text('meta_description')->nullable()->after('geo_placename');
+                $addedColumns[] = 'meta_description';
+            }
+        });
     }
 
     foreach ([public_path('uploads/blogs'), public_path('uploads/blogs/content')] as $dir) {
@@ -51,10 +81,16 @@ Route::get('/setup-blogs-table', function () {
         }
     }
 
-    $title = $created ? 'Blogs Table Created Successfully!' : 'Blogs Table Already Exists!';
-    $message = $created
-        ? 'The <code>blogs</code> table and upload directories have been created.'
-        : 'No changes needed — the <code>blogs</code> table is already present and ready.';
+    if ($created) {
+        $title = 'Blogs Table Created Successfully!';
+        $message = 'The <code>blogs</code> table (including SEO, ARO &amp; GEO columns) and upload directories have been created.';
+    } elseif (!empty($addedColumns)) {
+        $title = 'Blogs Table Updated Successfully!';
+        $message = 'Added missing columns to <code>blogs</code> table: <code>' . implode('</code>, <code>', $addedColumns) . '</code>.';
+    } else {
+        $title = 'Blogs Table Already Up To Date!';
+        $message = 'No changes needed — the <code>blogs</code> table and all SEO, ARO &amp; GEO columns already exist.';
+    }
 
     return response("
         <!DOCTYPE html>

@@ -78,6 +78,41 @@
             <p id="editor-error" class="hidden text-[11px] text-rose-600 font-semibold mt-1">Please enter blog content.</p>
         </div>
 
+        <!-- SEO, ARO & GEO Targeting Section -->
+        <div class="pt-5 border-t border-slate-200 space-y-4">
+            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-bullseye text-[var(--primary-dark)]"></i>
+                <span>SEO, ARO (Audience Optimization) &amp; GEO Targeting</span>
+            </h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Meta Title (SEO / ARO)</label>
+                    <input type="text" name="meta_title" value="{{ old('meta_title') }}" placeholder="e.g. Industrial Valve Guide for Oil & Gas Plants" class="w-full text-xs px-3 py-2.5 border rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--primary)] focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">SEO Keywords</label>
+                    <input type="text" name="meta_keywords" value="{{ old('meta_keywords') }}" placeholder="e.g. industrial valves, petrochemical spares, oem parts" class="w-full text-xs px-3 py-2.5 border rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--primary)] focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">GEO Region (Location Targeting)</label>
+                    <input type="text" name="geo_region" value="{{ old('geo_region') }}" placeholder="e.g. GB-ESS, US-TX, IN-MH" class="w-full text-xs px-3 py-2.5 border rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--primary)] focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">GEO Place Name</label>
+                    <input type="text" name="geo_placename" value="{{ old('geo_placename') }}" placeholder="e.g. Loughton, United Kingdom" class="w-full text-xs px-3 py-2.5 border rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--primary)] focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Meta Description</label>
+                <textarea name="meta_description" rows="3" placeholder="Concise summary for search engines (recommended 140-160 characters)..." class="w-full text-xs px-3 py-2.5 border rounded-lg border-slate-300 focus:ring-2 focus:ring-[var(--primary)] focus:outline-none">{{ old('meta_description') }}</textarea>
+            </div>
+        </div>
+
         <div class="flex items-center">
             <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="rounded text-[var(--primary-dark)] focus:ring-[var(--primary)] mr-2">
             <label for="is_active" class="text-xs font-semibold text-slate-700">Publish / Active on Frontend</label>

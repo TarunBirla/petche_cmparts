@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', $blog->title . ' - Sparelyx Blog')
-@section('meta_description', \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($blog->description))), 155))
+@section('title', $blog->meta_title ?: ($blog->title . ' - Sparelyx Blog'))
+@section('meta_description', $blog->meta_description ?: \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($blog->description))), 155))
+@if($blog->meta_keywords)
+    @section('meta_keywords', $blog->meta_keywords)
+@endif
 @section('canonical_url', route('blogs.show', $blog->slug))
 @section('og_type', 'article')
 @if($blog->image)
@@ -9,14 +12,29 @@
 @endif
 
 @section('structured_data')
+@if($blog->geo_region)
+<meta name="geo.region" content="{{ $blog->geo_region }}">
+@endif
+@if($blog->geo_placename)
+<meta name="geo.placename" content="{{ $blog->geo_placename }}">
+@endif
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "{{ addslashes($blog->title) }}",
-  "description": "{{ addslashes(\Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($blog->description))), 160)) }}",
+  "headline": "{{ addslashes($blog->meta_title ?: $blog->title) }}",
+  "description": "{{ addslashes($blog->meta_description ?: \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($blog->description))), 160)) }}",
+  @if($blog->meta_keywords)
+  "keywords": "{{ addslashes($blog->meta_keywords) }}",
+  @endif
   @if($blog->image)
   "image": "{{ asset($blog->image) }}",
+  @endif
+  @if($blog->geo_placename || $blog->geo_region)
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "{{ addslashes(trim(($blog->geo_placename ?? '') . ($blog->geo_placename && $blog->geo_region ? ', ' : '') . ($blog->geo_region ?? ''))) }}"
+  },
   @endif
   "datePublished": "{{ $blog->created_at->toIso8601String() }}",
   "dateModified": "{{ $blog->updated_at->toIso8601String() }}",
@@ -99,6 +117,12 @@
                         <i class="fa-regular fa-clock"></i> Updated {{ $blog->updated_at->format('M d, Y') }}
                     </span>
                 @endif
+                @if($blog->geo_placename || $blog->geo_region)
+                    <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-location-dot text-primary"></i>
+                        {{ trim(($blog->geo_placename ?? '') . ($blog->geo_placename && $blog->geo_region ? ' (' . $blog->geo_region . ')' : ($blog->geo_region ?? ''))) }}
+                    </span>
+                @endif
             </div>
 
             <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-[var(--text)] leading-tight mb-6">
@@ -108,6 +132,17 @@
             <div class="blog-content pt-6 border-t border-token">
                 {!! $blog->description !!}
             </div>
+
+            @if($blog->meta_keywords)
+                <div class="mt-8 pt-5 border-t border-token flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+                        <i class="fa-solid fa-tags text-primary mr-1"></i> Keywords:
+                    </span>
+                    @foreach(array_filter(array_map('trim', explode(',', $blog->meta_keywords))) as $keyword)
+                        <span class="text-[11px] font-semibold bg-[var(--primary-light)] text-[var(--primary-dark)] px-3 py-1 rounded-full border border-[var(--primary)]/20">{{ $keyword }}</span>
+                    @endforeach
+                </div>
+            @endif
 
             <div class="mt-10 pt-6 border-t border-token flex flex-wrap justify-between items-center gap-4">
                 <a href="{{ route('blogs.index') }}" class="inline-flex items-center gap-2 text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary-light)] hover:bg-primary hover:text-white px-4 py-2.5 rounded-xl transition">

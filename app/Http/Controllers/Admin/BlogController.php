@@ -26,6 +26,11 @@ class BlogController extends Controller
             'title' => 'required|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
             'description' => 'required|string',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_keywords' => 'nullable|string',
+            'geo_region' => 'nullable|string|max:100',
+            'geo_placename' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
         ]);
 
         $imagePath = null;
@@ -47,10 +52,20 @@ class BlogController extends Controller
             'slug' => $slug,
             'image' => $imagePath,
             'description' => $request->description,
+            'meta_title' => $request->meta_title,
+            'meta_keywords' => $request->meta_keywords,
+            'geo_region' => $request->geo_region,
+            'geo_placename' => $request->geo_placename,
+            'meta_description' => $request->meta_description,
             'is_active' => $request->has('is_active'),
         ]);
 
         return redirect()->route('admin.blogs.index')->with('success', 'Blog created successfully.');
+    }
+
+    public function show(Blog $blog)
+    {
+        return view('admin.blogs.show', compact('blog'));
     }
 
     public function edit(Blog $blog)
@@ -64,6 +79,11 @@ class BlogController extends Controller
             'title' => 'required|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
             'description' => 'required|string',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_keywords' => 'nullable|string',
+            'geo_region' => 'nullable|string|max:100',
+            'geo_placename' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
         ]);
 
         $imagePath = $blog->image;
@@ -88,6 +108,11 @@ class BlogController extends Controller
             'slug' => $slug,
             'image' => $imagePath,
             'description' => $request->description,
+            'meta_title' => $request->meta_title,
+            'meta_keywords' => $request->meta_keywords,
+            'geo_region' => $request->geo_region,
+            'geo_placename' => $request->geo_placename,
+            'meta_description' => $request->meta_description,
             'is_active' => $request->has('is_active'),
         ]);
 

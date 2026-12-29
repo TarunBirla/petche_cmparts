@@ -20,7 +20,7 @@
             <tr>
                 <th class="p-4 w-20">Image</th>
                 <th class="p-4">Blog Title</th>
-                <th class="p-4">URL Slug</th>
+                <th class="p-4">SEO / ARO &amp; GEO</th>
                 <th class="p-4">Status</th>
                 <th class="p-4">Last Updated</th>
                 <th class="p-4 text-center">Actions</th>
@@ -39,14 +39,17 @@
                         @endif
                     </td>
                     <td class="p-4 font-bold text-slate-900 text-sm">
-                        <a href="{{ route('blogs.show', $blog->slug) }}" target="_blank" class="hover:text-[var(--primary-dark)] transition">
+                        <a href="{{ route('admin.blogs.show', $blog->id) }}" class="hover:text-[var(--primary-dark)] transition">
                             {{ $blog->title }}
                         </a>
-                        <p class="text-[11px] font-normal text-slate-500 mt-0.5 line-clamp-1">
-                            {{ \Illuminate\Support\Str::limit(strip_tags($blog->description), 80) }}
-                        </p>
+                        <p class="text-[11px] font-mono font-normal text-slate-400 mt-0.5">/blog/{{ $blog->slug }}</p>
                     </td>
-                    <td class="p-4 font-mono text-slate-500">/blog/{{ $blog->slug }}</td>
+                    <td class="p-4 text-[11px] text-slate-600 space-y-1 max-w-xs">
+                        <div><strong class="text-slate-800">Meta Title:</strong> {{ $blog->meta_title ? \Illuminate\Support\Str::limit($blog->meta_title, 40) : '—' }}</div>
+                        <div><strong class="text-slate-800">Keywords:</strong> {{ $blog->meta_keywords ? \Illuminate\Support\Str::limit($blog->meta_keywords, 45) : '—' }}</div>
+                        <div><strong class="text-slate-800">GEO:</strong> {{ trim(($blog->geo_region ?? '') . ($blog->geo_region && $blog->geo_placename ? ' / ' : '') . ($blog->geo_placename ?? '')) ?: '—' }}</div>
+                        <div class="line-clamp-1"><strong class="text-slate-800">Desc:</strong> {{ $blog->meta_description ? \Illuminate\Support\Str::limit($blog->meta_description, 50) : '—' }}</div>
+                    </td>
                     <td class="p-4">
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $blog->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
                             {{ $blog->is_active ? 'Active' : 'Draft / Hidden' }}
@@ -55,7 +58,8 @@
                     <td class="p-4 text-slate-500 text-[11px]">{{ $blog->updated_at->format('M d, Y') }}</td>
                     <td class="p-4 text-center">
                         <div class="inline-flex gap-2">
-                            <a href="{{ route('blogs.show', $blog->slug) }}" target="_blank" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-3 py-1.5 rounded-lg font-semibold transition">View</a>
+                            <a href="{{ route('admin.blogs.show', $blog->id) }}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg font-semibold transition">Show</a>
+                            <a href="{{ route('blogs.show', $blog->slug) }}" target="_blank" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-3 py-1.5 rounded-lg font-semibold transition">Live</a>
                             <a href="{{ route('admin.blogs.edit', $blog->id) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold transition">Edit</a>
                             <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" onsubmit="return confirm('Delete this blog post?')">
                                 @csrf

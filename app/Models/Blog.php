@@ -14,6 +14,11 @@ class Blog extends Model
         'slug',
         'image',
         'description',
+        'meta_title',
+        'meta_keywords',
+        'geo_region',
+        'geo_placename',
+        'meta_description',
         'is_active',
     ];
 
